@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto</title>
+  <link rel="stylesheet" href="./contacto.css">
+  <script type="module" src="./contacto.js"></script>
+</head>
+<body style="margin:0;background:#eaeaea">
+<main style="min-height:100svh;display:grid;align-items:center;padding:24px 14px;box-sizing:border-box">
+  <section class="contact-form" aria-label="Contacto">
+    <form action="./api/contactos.php" method="post" aria-label="Formulario de contacto">
+      <label for="contact-name">Nombre</label>
+      <input id="contact-name" name="nombre" maxlength="120" autocomplete="name" placeholder="Tu nombre" required aria-describedby="contact-name-error">
+      <small id="contact-name-error"></small>
+      <label for="contact-email">Email</label>
+      <input id="contact-email" name="email" maxlength="254" type="email" autocomplete="email" placeholder="tu@empresa.com" required aria-describedby="contact-email-error">
+      <small id="contact-email-error"></small>
+      <label for="contact-message">Mensaje</label>
+      <textarea id="contact-message" name="mensaje" rows="4" maxlength="999" placeholder="¿En qué podemos ayudarte?" required aria-describedby="contact-message-error contact-tip char-count"></textarea>
+      <div class="feedback">
+        <span id="contact-tip" role="tooltip" hidden>No compartas datos sensibles</span>
+        <span id="char-count">0 / 999 caracteres</span>
+      </div>
+      <small id="contact-message-error"></small>
+      <button type="submit" aria-label="Enviar">
+        <span class="send">Enviar</span>
+        <svg class="flight" aria-hidden="true" viewBox="0 0 200 120">
+          <path class="trail" pathLength="1" d="M65 60 C115 -28 199 37 137 93 S101 75 100 60" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path class="plane" d="M12 0 -9 -10 -5 0 -9 10Z M-5 0 5 0" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
+        </svg>
+        <span class="sent" aria-hidden="true">✓　¡Enviado!</span>
+      </button>
+      <output role="status"></output>
+    </form>
+  </section>
+</main>
+</body>
+</html>
