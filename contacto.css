@@ -1,0 +1,133 @@
+.lease-contact {
+  width: min(100%, 560px);
+  margin: auto;
+  font: 16px/1.45 Arial, sans-serif;
+  color: #202124;
+}
+.lease-contact * { box-sizing: border-box; }
+.lease-contact form {
+  background: white;
+  border-radius: 30px;
+  padding: clamp(20px, 5vw, 32px);
+  box-shadow: 0 24px 44px #0002, 0 5px 14px #00000008;
+}
+.lease-contact label {
+  display: block;
+  color: #626570;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.lease-contact :is(input, textarea, button) {
+  display: block;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font: inherit;
+  color: inherit;
+  background: #f2f2f2;
+}
+.lease-contact textarea { resize: vertical; min-height: 120px; }
+.lease-contact :focus-visible { outline: 2px solid #50525a; outline-offset: 2px; }
+.lease-contact [aria-invalid=true] { border-color: #bd2034; background: #fff7f8; outline-color: #bd2034; }
+.lease-contact small { display: block; color: #b1192e; }
+.lease-contact input + small { margin-bottom: 20px; }
+.lease-contact input + small:not(:empty) { padding-top: 5px; }
+.lease-contact .feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 16px;
+  color: #666973;
+  font-size: 13px;
+}
+#char-count { margin-left: auto; }
+#lease-tip {
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #242424;
+  color: white;
+  font-size: 12px;
+}
+#lease-tip[hidden] { display: block; visibility: hidden; }
+#lease-message-error:not(:empty) { margin: -8px 0 14px; }
+.lease-contact button {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  height: 62px;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform .15s;
+}
+.lease-contact button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: auto;
+  background: #2057db;
+  border-radius: 14px;
+}
+.lease-contact button:hover::before { background: #1643b1; }
+.lease-contact button:active { transform: scale(.97); }
+.lease-contact button > * { pointer-events: none; }
+.lease-contact .send { display: inline-block; transform: translateX(15px); }
+.lease-contact .flight {
+  width: 200px;
+  height: 120px;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: white;
+}
+.lease-contact .plane {
+  offset-path: path("M65 60 C115 -28 199 37 137 93 S101 75 100 60");
+  offset-anchor: 0 0;
+  transform: rotate(18deg);
+}
+.lease-contact .trail { stroke-dasharray: 0 1; }
+.lease-contact .sent { display: none; }
+.lease-contact .done .sent { display: inline-block; }
+.lease-contact .done :is(.send, .flight) { display: none; }
+.lease-contact output:not(:empty) {
+  display: block;
+  margin-top: 14px;
+  padding: 14px;
+  background: #dcfce7;
+  border: 1px solid #afeac7;
+  border-radius: 12px;
+  color: #14613c;
+  font-weight: 600;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lease-contact .flying::before { animation: contact-fold 1.35s ease-in-out; }
+  .lease-contact .flying .send { opacity: 0; transition: opacity .16s; }
+  .lease-contact .flying .plane { animation: contact-fly 1s ease-in-out forwards; }
+  .lease-contact .flying .trail { animation: contact-trace 1s ease-in-out forwards; }
+  .lease-contact .done .sent { animation: contact-reveal .22s ease-out; }
+}
+@keyframes contact-fold {
+  0%, 100% { width: 100%; }
+  37%, 74% { width: 62px; border-radius: 32px; }
+}
+@keyframes contact-fly {
+  0% { offset-distance: 0%; }
+  32%, 73% { color: #2057db; }
+  92% { color: white; opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes contact-trace {
+  0% { stroke-dasharray: 0 1; }
+  50% { stroke-dasharray: .25 1; stroke-dashoffset: -.25; color: #555; }
+  100% { stroke-dashoffset: -1; stroke-dasharray: 0 1; }
+}
+@keyframes contact-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
