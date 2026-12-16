@@ -1,30 +1,59 @@
 # Formulario de contacto
 
-Formulario adaptable a móviles y escritorio, construido con HTML, CSS y JavaScript puro. Funciona sin instalar dependencias.
+El formulario usa HTML, CSS y JavaScript puro. PHP 8.4 valida cada solicitud y guarda el contacto en MySQL 8.4 con una consulta preparada. Al confirmarse el registro, se vacían los campos y el contador vuelve a cero. Si el envío falla, el formulario conserva los datos para reintentar.
 
-**El envío es simulado.** La confirmación indica que los datos pasaron la validación local. El formulario aún no envía ni guarda mensajes.
+## Ejecutar en local
 
-## Abrir el formulario
+Necesitas Docker con Compose y contenedores Linux. Desde la raíz del proyecto, crea una contraseña local **solo la primera vez**. En PowerShell puedes usar este comando.
 
-Descarga el proyecto o clona el repositorio con Git.
-
-~~~sh
-git clone --branch develop https://github.com/Silent343/Form.git
-cd Form
+~~~powershell
+if (!(Test-Path .env)) { "DB_PASSWORD=$([guid]::NewGuid().ToString('N'))" | Set-Content .env -Encoding ascii }
 ~~~
 
-Abre [index.html](index.html) en tu navegador. Puedes probarlo sin conexión.
+En otros sistemas, crea un archivo `.env` con una línea `DB_PASSWORD=tu_clave_aleatoria`. Usa una clave propia y conserva el archivo mientras utilices el mismo volumen de MySQL.
 
-## Probar la validación
+~~~sh
+docker compose up -d --build --wait
+~~~
 
-1. Pulsa **Enviar** con los campos vacíos. El primer campo recibe el foco y cada error aparece en rojo.
-2. Escribe tu nombre y un correo como `ana@ejemplo.com`. El nombre y el mensaje deben incluir algo más que espacios.
-3. Escribe un mensaje. Debajo del campo aparecen el aviso «No compartas datos sensibles» y el contador. El límite es de 999 caracteres, incluidos espacios y saltos de línea.
-4. Pulsa **Enviar** para ver la animación del avión y la confirmación «Gracias por contactarnos». Al editar un campo, la confirmación desaparece.
+Abre [el formulario local](http://127.0.0.1:8080/). La API necesita el servidor HTTP. El servidor integrado de PHP está configurado para desarrollo local.
 
-## Pruebas automatizadas
+Al inicializar el volumen, MySQL ejecuta [el esquema](database/001_contactos.sql) y crea la tabla `contactos` con `id`, `nombre`, `email`, `mensaje` y `fecha_envio`. El puerto de MySQL queda dentro de la red de Compose. Para detener los servicios y conservar los registros, ejecuta `docker compose down`.
 
-Con Node.js 22 y npm instalados, ejecuta estos comandos desde la raíz del proyecto.
+## Registrar un contacto
+
+Envía JSON mediante `POST /api/contactos.php`.
+
+~~~json
+{
+  "nombre": "Ana",
+  "email": "ana@example.org",
+  "mensaje": "Quisiera consultar la disponibilidad de equipos."
+}
+~~~
+
+Los tres campos son obligatorios. El nombre admite 120 caracteres, el correo 254 y el mensaje 999. El límite sigue la medición de HTML en unidades UTF-16. El servidor responde con un objeto JSON que contiene la propiedad `mensaje`.
+
+| Estado | Significado |
+| --- | --- |
+| 201 | Contacto guardado |
+| 400 | JSON incorrecto |
+| 405 | Método no admitido |
+| 415 | Se requiere application/json |
+| 422 | Datos inválidos |
+| 503 | Falló el guardado |
+
+## Organización del código
+
+- [Dominio](src/Domain) define el contacto, sus reglas y el contrato del repositorio.
+- [Aplicación](src/Application) coordina el registro mediante ese contrato.
+- [Infraestructura](src/Infrastructure) implementa el repositorio con PDO y MySQL.
+- [Entrada HTTP](public/api/contactos.php) interpreta la solicitud, conecta las dependencias y devuelve JSON.
+- [Interfaz](public/contacto.js) administra la validación visual y el estado del botón. El [cliente HTTP](public/api-contactos.js) se ocupa de la comunicación con PHP.
+
+## Pruebas
+
+Con los servicios activos, Node.js 22 y npm, ejecuta desde la raíz del proyecto lo siguiente.
 
 ~~~sh
 npm ci
@@ -32,12 +61,4 @@ npx playwright install chromium
 npm test
 ~~~
 
-Las [pruebas de Playwright](tests/contacto.spec.ts) cubren la validación, la ayuda flotante, el límite de caracteres y la confirmación. Comprueban el diseño en anchos de 320, 390, 768 y 1280 píxeles.
-
-## Organización del proyecto
-
-- [index.html](index.html) contiene los campos, las etiquetas y el avión en SVG.
-- [contacto.css](contacto.css) define el diseño adaptable y la animación.
-- [contacto.js](contacto.js) controla la validación y el envío simulado.
-
-La rama de integración es `develop`. La rama del formulario es `feature/frontend`. Los mensajes siguen Conventional Commits, por ejemplo `feat(frontend): add contact form validation`.
+Las [pruebas de interfaz](tests/contacto.spec.ts) simulan respuestas para comprobar el diseño móvil y de escritorio, el límite del mensaje, la limpieza de campos y el reintento. Las [pruebas de integración](tests/integracion.spec.ts) utilizan PHP y MySQL reales. La prueba de guardado usa un correo único y elimina ese contacto al finalizar.
