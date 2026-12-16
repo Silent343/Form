@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./public:/app/public:ro
+      - ./src:/app/src:ro
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: formulario
+      MYSQL_USER: formulario
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -uformulario formulario -e 'SELECT 1 FROM contactos LIMIT 0'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+volumes:
+  datos:
