@@ -33,12 +33,7 @@ try {
         }
     }
 
-    $conexion = new PDO(
-        'mysql:host=db;dbname=formulario;charset=utf8mb4',
-        'formulario',
-        getenv('DB_PASSWORD'),
-        [PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
+    $conexion = require __DIR__ . '/../../src/Infrastructure/conexion.php';
     $registrar = new RegistrarContacto(new RepositorioContactosMySql($conexion));
     $registrar->ejecutar($datos['nombre'], $datos['email'], $datos['mensaje']);
     responder(201, 'Gracias por contactarnos');

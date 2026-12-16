@@ -1,1 +1,8 @@
 *
+!public/
+!public/**
+!src/
+!src/**
+!database/
+!database/001_contactos.sql
+!iniciar.php
