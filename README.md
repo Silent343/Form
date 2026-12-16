@@ -5,7 +5,7 @@ Segunda parte de la prueba técnica. El formulario permite registrar consultas d
 | Entrega | Enlace o estado |
 | --- | --- |
 | Código fuente | [Silent343/Form en GitHub](https://github.com/Silent343/Form/tree/develop) |
-| Versión pública | Pendiente de despliegue |
+| Versión pública | [Abrir el formulario en Railway](https://form-production-6b86691c.up.railway.app/) |
 | Versión local | [Abrir el formulario](http://127.0.0.1:8080/) después de iniciar Docker Compose |
 | Primera parte de la prueba | [Inventario de equipos en GitHub](https://github.com/Silent343/Excel-Code-Filter-/tree/develop) |
 
